@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Rezultati eksperimenata - DefectRadar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A232C' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Cpath d='M12 12l6.4-6.4'/%3E%3Ccircle cx='18' cy='8' r='1.7' fill='%23A8322D' stroke='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --chalk: #F2F4F3; --paper: #FFFFFF; --ink: #1A232C; --ink-2: #38444F;
+    --graphite: #5B6772; --mist: #8A949C; --line: #DCE1DF; --line-2: #C3CBC8; --wash: #E8ECEA;
+    --focus: #2B6CB0; --r1: #2F7A58; --r4: #A8322D;
+    --rad-s: 3px; --rad-m: 6px;
+  }
+  html {
+    font-family: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 15px; line-height: 1.5; -webkit-text-size-adjust: 100%;
+  }
+  body { background: var(--chalk); color: var(--ink); font-variant-numeric: tabular-nums; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .app-header {
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    height: 52px; padding: 0 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .wordmark { display: flex; align-items: center; gap: .55rem; font-weight: 700; font-size: 1.05rem; letter-spacing: -.015em; color: var(--ink); text-decoration: none; }
+  .wordmark .mark { width: 24px; height: 24px; }
+  .text-link { color: var(--graphite); font-size: .88rem; text-decoration: none; border-bottom: 1px solid var(--line-2); padding-bottom: 1px; }
+  .text-link:hover { color: var(--ink); border-color: var(--ink); }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 2.75rem 2rem 4.5rem; }
+  h1 { font-size: 2rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin-bottom: .6rem; }
+  h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: .35rem; }
+  .lede { color: var(--ink-2); max-width: 62ch; margin-bottom: 2.25rem; }
+  .section-lede { color: var(--graphite); font-size: .88rem; max-width: 70ch; margin-bottom: 1rem; }
+  section { margin-top: 3rem; }
+
+  /* Ključni brojevi */
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); padding: 1.4rem 0; }
+  .stat { padding: 0 1.5rem; border-left: 1px solid var(--line); }
+  .stat:first-child { padding-left: 0; border-left: none; }
+  .stat .val { font-size: 2.3rem; font-weight: 600; line-height: 1; letter-spacing: -.02em; margin-bottom: .45rem; }
+  .stat .val small { font-size: .95rem; font-weight: 400; color: var(--graphite); margin-left: .3rem; letter-spacing: 0; }
+  .stat .desc { font-size: .84rem; color: var(--graphite); max-width: 30ch; }
+
+  /* Tabela */
+  .table-wrap { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: var(--rad-m); }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  thead th { text-align: left; padding: .7rem 1rem; font-size: .8rem; font-weight: 600; color: var(--graphite); border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--line); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--chalk); }
+  tbody td { padding: .6rem 1rem; color: var(--ink-2); }
+  .hi { color: var(--ink); font-weight: 700; }
+  .std-tag { font-size: .76rem; color: var(--graphite); margin-left: .25rem; font-weight: 400; }
+  .legend-note { margin-top: .6rem; font-size: .8rem; color: var(--graphite); }
+
+  /* Oznake skupa metrika: što više metrika, to tamnija */
+  .etag { display: inline-block; padding: .1rem .5rem; border-radius: var(--rad-s); font-size: .78rem; font-weight: 600; }
+  .e1 { background: #E1E6E4; color: var(--ink-2); }
+  .e2 { background: #B4BFC6; color: var(--ink); }
+  .e3 { background: var(--ink); color: #fff; }
+
+  /* Napomene */
+  .note { margin-top: 1.5rem; max-width: 78ch; font-size: .86rem; color: var(--graphite); line-height: 1.6; padding-top: 1rem; border-top: 1px solid var(--line-2); }
+  .note strong { color: var(--ink); font-weight: 600; }
+
+  /* Grafikoni */
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .chart { background: var(--paper); border: 1px solid var(--line); border-radius: var(--rad-m); padding: 1rem 1.1rem 1.1rem; }
+  .chart-wide { grid-column: 1 / -1; }
+  .chart h3 { font-size: .9rem; font-weight: 600; margin-bottom: .7rem; }
+  .chart img { width: 100%; display: block; }
+  .chart-missing { color: var(--graphite); font-size: .84rem; }
+
+  /* Modeli */
+  .models { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-2); }
+  .model { padding: 1.1rem 1.5rem 0; border-left: 1px solid var(--line); }
+  .model:first-child { padding-left: 0; border-left: none; }
+  .model-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .3rem; }
+  .model-title { font-weight: 600; }
+  .model-sub { font-size: .82rem; color: var(--graphite); margin-bottom: .5rem; }
+  .model p { font-size: .86rem; color: var(--ink-2); }
+  .model p + p { margin-top: .5rem; color: var(--graphite); }
+
+  @media (max-width: 860px) {
+    main { padding: 2rem 1.25rem 3rem; }
+    .stat-row, .models { grid-template-columns: 1fr; gap: 1.25rem; }
+    .stat, .model { padding: 0; border-left: none; }
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="app-header">
+  <a class="wordmark" href="/">
+    <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/><circle cx="18" cy="8" r="1.7" fill="#A8322D" stroke="none"/></svg>
+    DefectRadar
+  </a>
+  <a class="text-link" href="/">Nazad na predikciju</a>
+</header>
+
+<main>
+  <h1>Rezultati eksperimenata</h1>
+  <p class="lede">
+    Svaki skup metrika evaluiran je stratificiranom 10-fold cross-validacijom, zasebno za
+    {{ stats.n_projects if stats else 5 }} projekata. Prikazani su prosjeci po foldovima.
+  </p>
+
+  {% if stats %}
+  <div class="stat-row">
+    <div class="stat">
+      <div class="val">
+        {{ '%.3f'|format(stats.best_f1) }}
+        {% if stats.best_f1_std %}<small>± {{ '%.3f'|format(stats.best_f1_std) }}</small>{% endif %}
+      </div>
+      <div class="desc">Prosječni F1 za Random Forest na skupu E3, prosjek svih projekata</div>
+    </div>
+    <div class="stat">
+      <div class="val">
+        {% if stats.delta_e1_e2 is not none %}{{ '%+.3f'|format(stats.delta_e1_e2) }}{% else %}-{% endif %}
+      </div>
+      <div class="desc">Promjena F1 kad se uz source-code metrike dodaju evolucijske (Random Forest, E1 do E2)</div>
+    </div>
+    <div class="stat">
+      <div class="val">{{ stats.n_projects }}</div>
+      <div class="desc">Java open-source projekata iz AEEEM skupa podataka</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <section>
+    <h2>Detalji po projektu i skupu metrika</h2>
+    <p class="section-lede">Podebljan F1 označava najbolji rezultat u okviru projekta.</p>
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Projekt</th>
+          <th>Skup</th>
+          <th>Model</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1{% if stats and stats.has_std %} ± std{% endif %}</th>
+          <th>ROC-AUC{% if stats and stats.has_std %} ± std{% endif %}</th>
+          <th>PR-AUC</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if stats %}
+          {% for r in stats.rows %}
+          <tr>
+            <td>{{ r.project }}</td>
+            <td><span class="etag {{ r.experiment|lower }}">{{ r.experiment }}</span></td>
+            <td>{{ r.classifier }}</td>
+            <td>{{ '%.3f'|format(r.precision) }}</td>
+            <td>{{ '%.3f'|format(r.recall) }}</td>
+            <td {% if r.is_best %}class="hi"{% endif %}>
+              {{ '%.3f'|format(r.f1) }}{% if r.f1_std is defined %}<span class="std-tag">± {{ '%.3f'|format(r.f1_std) }}</span>{% endif %}
+            </td>
+            <td>
+              {{ '%.3f'|format(r.roc_auc) }}{% if r.roc_auc_std is defined %}<span class="std-tag">± {{ '%.3f'|format(r.roc_auc_std) }}</span>{% endif %}
+            </td>
+            <td>{{ '%.3f'|format(r.pr_auc) }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="8" style="text-align:center;color:var(--graphite);padding:2rem;">
+            Fajl results.csv nije pronađen. Pokreni experiments.py da generišeš rezultate.
+          </td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+    </div>
+
+    <p class="note">
+      <strong>Napomena o metodologiji.</strong>
+      Rezultati u tabeli odnose se na <strong>within-project evaluaciju</strong>: model se za svaki
+      projekat trenira i testira unutar istog projekta kroz 10 foldova. To se razlikuje od modela u
+      aplikaciji (train_model.py), koji uči na kombinovanim podacima svih 5 projekata. Ove dvije
+      postavke mjere različite aspekte generalizacije i ne treba ih direktno upoređivati.
+    </p>
+  </section>
+
+  <section>
+    <h2>Vizualizacija rezultata</h2>
+    <div class="charts-grid" style="margin-top:1rem">
+      <div class="chart chart-wide">
+        <h3>F1 po projektu i skupu metrika</h3>
+        <img src="/static/results_output/01_f1_po_projektu.png" alt="F1 po projektu"
+             onerror="this.outerHTML='<p class=chart-missing>Grafikon nije dostupan. Pokreni results_analysis.py.</p>'">
+      </div>
+      <div class="chart">
+        <h3>Heatmapa F1 po modelu i projektu</h3>
+        <img src="/static/results_output/02_heatmapa_f1.png" alt="Heatmapa F1" onerror="this.style.display='none'">
+      </div>
+      <div class="chart">
+        <h3>Promjena F1 od E1 do E2</h3>
+        <img src="/static/results_output/04_delta_f1_e1_e2.png" alt="Promjena F1 od E1 do E2" onerror="this.style.display='none'">
+      </div>
+      <div class="chart chart-wide">
+        <h3>PR-AUC po projektu i skupu metrika</h3>
+        <img src="/static/results_output/03_prauc_po_projektu.png" alt="PR-AUC" onerror="this.style.display='none'">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Modeli dostupni za predikciju</h2>
+    <div class="models" style="margin-top:1rem">
+      <div class="model">
+        <div class="model-head"><span class="etag e1">E1</span><span class="model-title">Source-code model</span></div>
+        <div class="model-sub">17 metrika, Random Forest</div>
+        <p>CK/OO metrike: WMC, DIT, NOC, CBO, RFC, LCOM, Fan-In/Out, LOC, broj metoda i atributa.</p>
+        <p>Dostupno bez historije repozitorija.</p>
+      </div>
+      <div class="model">
+        <div class="model-head"><span class="etag e2">E2</span><span class="model-title">Evolucijski model</span></div>
+        <div class="model-sub">56 metrika, Random Forest</div>
+        <p>E1 plus historijski ponderisane CK metrike (LDHH, WCHU) i CVS entropija promjena fajla kroz vrijeme.</p>
+        <p>Zahtijeva historiju commitova.</p>
+      </div>
+      <div class="model">
+        <div class="model-head"><span class="etag e3">E3</span><span class="model-title">Model s historijom defekata</span></div>
+        <div class="model-sub">61 metrika, Random Forest</div>
+        <p>E2 plus broj bugova prijavljenih u prethodnim verzijama (ukupno, kritični, major, high-priority).</p>
+        <p>Najkompletniji skup metrika.</p>
+      </div>
+    </div>
+
+    <p class="note">
+      <strong>Evaluacijska postavka.</strong>
+      E1 su 17 source-code metrika, E2 je E1 plus 39 evolucijskih metrika, a E3 je E2 plus 5 metrika
+      historije defekata. Klasifikatori: LR (Logistic Regression sa StandardScalerom), RF (Random Forest,
+      class_weight='balanced', n_estimators=200, max_depth=10, min_samples_leaf=5) i NB (Gaussian Naive Bayes).
+      Web aplikacija koristi <strong>tri zasebna RF modela</strong> trenirana na svim projektima zajedno.
+      {% if stats and stats.has_std %}Vrijednosti su prikazane kao prosjek ± standardna devijacija po 10 foldova.{% endif %}
+    </p>
+  </section>
+</main>
+</body>
+</html>
