@@ -38,7 +38,7 @@
     font-family: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-size: 15px; line-height: 1.5; -webkit-text-size-adjust: 100%;
   }
-  body { background: var(--chalk); color: var(--ink); min-height: 100vh; font-variant-numeric: tabular-nums; }
+  body { background: var(--chalk); color: var(--ink); min-height: 100vh; }
   button { font-family: inherit; }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -172,7 +172,6 @@
     width: 92px; flex-shrink: 0; text-align: right;
     background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--rad-s);
     color: var(--ink); font-family: inherit; font-size: .88rem; padding: .35rem .55rem;
-    font-variant-numeric: tabular-nums;
   }
   .field-row input::placeholder { color: var(--mist); }
   .field-row input:focus { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--focus); }
@@ -282,7 +281,7 @@
   .feat-val { font-size: .84rem; color: var(--graphite); text-align: right; padding-top: 1px; }
   .feat-bar-track { height: 6px; background: var(--wash); border-radius: 3px; overflow: hidden; margin-top: 7px; }
   .feat-bar-fill { height: 100%; background: var(--ink-2); border-radius: 3px; transition: width .4s ease; }
-  .results-link { display: inline-block; margin-top: 1.75rem; }
+  .results-links { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; margin-top: 1.75rem; }
 
   /* CSV rezultati  */
   .csv-summary { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; margin-bottom: 1.25rem; }
@@ -455,8 +454,8 @@
         <span class="csv-badge">Preporučeno</span>
       </div>
       <p class="csv-hint">
-        Aplikacija <strong>ne računa metrike iz koda</strong>, ona samo čita vrijednosti koje su
-        već pripremljene i za svaki red (jednu klasu) vraća predikciju.<br>
+        Aplikacija <strong>ne računa metrike iz koda</strong>, ona samo čita vrijednosti koje si
+        već pripremila i za svaki red (jednu klasu) vraća predikciju.<br>
         <strong>Kako:</strong> 1) preuzmi predložak, 2) upiši jedan red po klasi, 3) učitaj fajl.
         Redosljed kolona nije bitan, a dodatne kolone se ignorišu, pri čemu se kolona
         <code>name</code> (ili <code>class</code>) koristi kao oznaka reda u rezultatima.
@@ -600,7 +599,10 @@
         </p>
       </section>
 
-      <a href="/results" class="text-link results-link">Rezultati eksperimenata</a>
+      <div class="results-links">
+        <a href="/results" class="text-link">Rezultati eksperimenata</a>
+        <a href="/cross_project" class="text-link">Evaluacija na novom projektu</a>
+      </div>
 
     </div>
   </div>

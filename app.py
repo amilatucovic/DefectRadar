@@ -220,6 +220,89 @@ def load_results_stats():
     }
 
 
+def load_cross_project_stats():
+    """Čita cross_project_results.csv (LOPO evaluacija) za stranicu /cross_project.
+
+    Ako postoji i results.csv, dodaje poređenje s within-project evaluacijom
+    za Random Forest. Ako cross_project_results.csv ne postoji, vraća None.
+    """
+    path = "cross_project_results.csv"
+    if not os.path.exists(path):
+        return None
+
+    df = pd.read_csv(path)
+    metrics = ['precision', 'recall', 'f1', 'roc_auc', 'pr_auc']
+
+    rows = []
+    best_f1 = df.groupby('test_project')['f1'].max().to_dict()
+    for _, r in df.iterrows():
+        row = {k: r[k] for k in ['test_project', 'experiment', 'classifier']}
+        row.update({k: round(float(r[k]), 3) for k in metrics})
+        row['n_train'] = int(r['n_train'])
+        row['n_test'] = int(r['n_test'])
+        row['buggy_test_pct'] = float(r['buggy_test_pct'])
+        row['is_best'] = (row['f1'] == best_f1.get(r['test_project']))
+        rows.append(row)
+
+    summary = (df.groupby(['experiment', 'classifier'])[['f1', 'roc_auc', 'pr_auc']]
+               .mean().round(3).reset_index())
+    summary_rows = summary.to_dict('records')
+
+    # Poređenje RF: within-project (results.csv) i LOPO
+    comparison = []
+    within = None
+    if os.path.exists("results.csv"):
+        within = pd.read_csv("results.csv")
+    for exp in ['E1', 'E2', 'E3']:
+        lopo = df[(df['classifier'] == 'RF') & (df['experiment'] == exp)]
+        item = {
+            'experiment': exp,
+            'lopo_f1': round(lopo['f1'].mean(), 3),
+            'lopo_auc': round(lopo['roc_auc'].mean(), 3),
+            'within_f1': None, 'within_auc': None,
+        }
+        if within is not None:
+            w = within[(within['classifier'] == 'RF') & (within['experiment'] == exp)]
+            if not w.empty:
+                item['within_f1'] = round(w['f1'].mean(), 3)
+                item['within_auc'] = round(w['roc_auc'].mean(), 3)
+        comparison.append(item)
+
+    # Podaci za grafikone: RF, E3, po testnom projektu (LOPO naspram istog projekta)
+    per_project = []
+    for proj in df['test_project'].unique():
+        l = df[(df['classifier'] == 'RF') & (df['experiment'] == 'E3')
+               & (df['test_project'] == proj)]
+        if l.empty:
+            continue
+        item = {
+            'project': str(proj),
+            'lopo_f1': round(float(l['f1'].iloc[0]), 3),
+            'lopo_auc': round(float(l['roc_auc'].iloc[0]), 3),
+            'buggy_pct': float(l['buggy_test_pct'].iloc[0]),
+            'within_f1': None,
+        }
+        if within is not None:
+            w = within[(within['classifier'] == 'RF') & (within['experiment'] == 'E3')
+                       & (within['project'] == proj)]
+            if not w.empty:
+                item['within_f1'] = round(float(w['f1'].iloc[0]), 3)
+        per_project.append(item)
+
+    rf = {c['experiment']: c for c in comparison}
+    return {
+        'chart': {'comparison': comparison, 'per_project': per_project},
+        'rows': rows,
+        'summary': summary_rows,
+        'comparison': comparison,
+        'rf_e3_f1': rf['E3']['lopo_f1'],
+        'rf_e3_auc': rf['E3']['lopo_auc'],
+        'drop_f1': (round(rf['E3']['lopo_f1'] - rf['E3']['within_f1'], 3)
+                    if rf['E3']['within_f1'] is not None else None),
+        'n_projects': df['test_project'].nunique(),
+    }
+
+
 @app.route('/')
 def index():
     cats = {cat: [(f, get_friendly(f)) for f in feats]
@@ -420,6 +503,12 @@ def csv_template(exp_key):
 def results():
     stats = load_results_stats()
     return render_template('results_page.html', stats=stats)
+
+
+@app.route('/cross_project')
+def cross_project():
+    stats = load_cross_project_stats()
+    return render_template('cross_project_page.html', stats=stats)
 
 
 if __name__ == '__main__':
