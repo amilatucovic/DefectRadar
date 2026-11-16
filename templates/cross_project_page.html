@@ -145,11 +145,11 @@
 </header>
 
 <main>
-  <h1>Evaluacija na novom projektu</h1>
+  <h1>Evaluacija na nepoznatom projektu (Leave-One-Project-Out)</h1>
   <p class="lede">
-    Model se trenira na četiri projekta, a testira na petom, koji nikad nije vidio. To se ponavlja
-    za svaki projekat (leave-one-project-out, LOPO). Tako se vidi koliko dobro model radi na
-    projektu na kojem nije učio, što je situacija u kojoj bi ga koristila firma sa vlastitim kodom.
+    Pored within-project validacije, provedena je i sekundarna cross-project evaluacija po principu leave-one-project-out (LOPO). 
+    Model se u svakoj iteraciji uči na četiri projekta, a testira na preostalom petom projektu. Ovakva postavka ispituje koliko su 
+    naučeni obrasci prenosivi na nove projekte i daje realističnu procjenu performansi u industrijskom okruženju.
   </p>
 
   {% if stats %}

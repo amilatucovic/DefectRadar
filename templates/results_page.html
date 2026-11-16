@@ -113,8 +113,9 @@
 <main>
   <h1>Rezultati eksperimenata</h1>
   <p class="lede">
-    Svaki skup metrika evaluiran je stratificiranom 10-fold cross-validacijom, zasebno za
-    {{ stats.n_projects if stats else 5 }} projekata. Prikazani su prosjeci po foldovima.
+   U tabeli su prikazani uporedni rezultati za sve kombinacije metrika i klasifikatora. Evaluacija je provedena korištenjem 
+   stratificirane 10-fold cross-validacije za svaki od pet projekata zasebno (within-project postavka), a vrijednosti 
+   predstavljaju srednju vrijednost i standardnu devijaciju po foldovima.
   </p>
 
   {% if stats %}
@@ -184,11 +185,12 @@
     </div>
 
     <p class="note">
-      <strong>Napomena o metodologiji.</strong>
-      Rezultati u tabeli odnose se na <strong>within-project evaluaciju</strong>: model se za svaki
-      projekat trenira i testira unutar istog projekta kroz 10 foldova. To se razlikuje od modela u
-      aplikaciji (train_model.py), koji uči na kombinovanim podacima svih 5 projekata. Ove dvije
-      postavke mjere različite aspekte generalizacije i ne treba ih direktno upoređivati.
+      <strong>O eksperimentima i modelima: </strong>
+      <br>Rezultati prikazuju uspješnost modela kroz tri eksperimentalna skupa: <strong>E1</strong> (samo izvorni kod), <strong>E2</strong> (izvorni kod + evolucija) 
+      i <strong>E3</strong> (sveukupne metrike uključujući prethodne defekte). Evaluacija je provedena stratificiranom 10-fold cross-validacijom na pet 
+      open-source Java projekata (AEEEM dataset). Važna napomena: Prikazani rezultati odnose se na within-project evaluaciju 
+      (model treniran i testiran unutar istog projekta). Model unutar same web aplikacije koristi kombinovane podatke svih 5 projekata radi 
+      šire generalizacije.
     </p>
   </section>
 

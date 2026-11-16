@@ -371,11 +371,11 @@
 
     <div class="landing-grid">
       <section class="landing-intro">
-        <h1>Koje klase će prve imati greške?</h1>
+        <h1>Identifikacija rizičnih softverskih klasa pomoću mašinskog učenja</h1>
         <p class="lede">
-          DefectRadar procjenjuje vjerovatnoću da Java klasa sadrži grešku, prije nego što
-          počne testiranje. Model je treniran na pet projekata iz AEEEM skupa podataka.
-          Rezultat je signal za prioritet testiranja, a ne konačna presuda.
+          DefectRadar procjenjuje vjerovatnoću pojave defekata u Java klasama prije početka testiranja. 
+          Integracijom metrika izvornog koda, evolucije i historije prethodnih defekata, model vam pomaže da prioritetizirate 
+          resurse za testiranje tamo gdje je najpotrebnije.
         </p>
         <div class="sample" role="img" aria-label="Ilustracija rezultata po klasama">
           <p class="sample-title">Ovako izgleda rezultat za CSV s više klasa (ilustracija)</p>
@@ -454,8 +454,8 @@
         <span class="csv-badge">Preporučeno</span>
       </div>
       <p class="csv-hint">
-        Aplikacija <strong>ne računa metrike iz koda</strong>, ona samo čita vrijednosti koje si
-        već pripremila i za svaki red (jednu klasu) vraća predikciju.<br>
+        Aplikacija <strong>ne računa metrike iz koda</strong>, ona samo čita vrijednosti koje su
+        već pripremljene i za svaki red (jednu klasu) vraća predikciju.<br>
         <strong>Kako:</strong> 1) preuzmi predložak, 2) upiši jedan red po klasi, 3) učitaj fajl.
         Redosljed kolona nije bitan, a dodatne kolone se ignorišu, pri čemu se kolona
         <code>name</code> (ili <code>class</code>) koristi kao oznaka reda u rezultatima.
