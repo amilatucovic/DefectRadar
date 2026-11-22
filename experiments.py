@@ -21,7 +21,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.naive_bayes import GaussianNB
 from sklearn.model_selection import StratifiedKFold
 from sklearn.metrics import (precision_score, recall_score, f1_score,
-                             roc_auc_score, average_precision_score)
+                             roc_auc_score, average_precision_score,
+                             accuracy_score)
 from preprocessing import (load_arff_manual, remove_zero_variance,
                            handle_duplicates, PROJECTS,
                            SC_COLS, EVOLUTION_COLS, PREV_DEFECT_COLS,
@@ -45,7 +46,7 @@ CLASSIFIERS = {
     'NB': GaussianNB(),
 }
 
-METRIC_KEYS = ['precision', 'recall', 'f1', 'roc_auc', 'pr_auc']
+METRIC_KEYS = ['precision', 'recall', 'f1', 'roc_auc', 'pr_auc', 'accuracy']
 N_SPLITS = 10
 results = []
 
@@ -124,6 +125,7 @@ def evaluate_project(project, exp_name, feature_cols):
                 'f1':        f1_score(y_test, y_pred, zero_division=0),
                 'roc_auc':   roc_auc_score(y_test, y_proba) if both_classes else np.nan,
                 'pr_auc':    average_precision_score(y_test, y_proba) if both_classes else np.nan,
+                'accuracy':  accuracy_score(y_test, y_pred),
             })
 
         # Prosjek i standardna devijacija po svim foldovima

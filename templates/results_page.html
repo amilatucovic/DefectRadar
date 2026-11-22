@@ -155,6 +155,7 @@
           <th>F1{% if stats and stats.has_std %} ± std{% endif %}</th>
           <th>ROC-AUC{% if stats and stats.has_std %} ± std{% endif %}</th>
           <th>PR-AUC</th>
+          {% if stats and stats.has_accuracy %}<th>Accuracy{% if stats.has_std %} ± std{% endif %}</th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -173,10 +174,15 @@
               {{ '%.3f'|format(r.roc_auc) }}{% if r.roc_auc_std is defined %}<span class="std-tag">± {{ '%.3f'|format(r.roc_auc_std) }}</span>{% endif %}
             </td>
             <td>{{ '%.3f'|format(r.pr_auc) }}</td>
+            {% if stats.has_accuracy %}
+            <td>
+              {{ '%.3f'|format(r.accuracy) }}{% if r.accuracy_std is defined %}<span class="std-tag">± {{ '%.3f'|format(r.accuracy_std) }}</span>{% endif %}
+            </td>
+            {% endif %}
           </tr>
           {% endfor %}
         {% else %}
-          <tr><td colspan="8" style="text-align:center;color:var(--graphite);padding:2rem;">
+          <tr><td colspan="9" style="text-align:center;color:var(--graphite);padding:2rem;">
             Fajl results.csv nije pronađen. Pokreni experiments.py da generišeš rezultate.
           </td></tr>
         {% endif %}
@@ -192,6 +198,14 @@
       (model treniran i testiran unutar istog projekta). Model unutar same web aplikacije koristi kombinovane podatke svih 5 projekata radi 
       šire generalizacije.
     </p>
+    {% if stats and stats.has_accuracy %}
+    <p class="note">
+      <strong>O accuracy (tačnosti).</strong>
+      Accuracy je udio klasa koje je model ispravno označio. Na ovim podacima je varljiva jer je buggy klasa
+      mnogo manje (oko 16% svih klasa): model koji bi sve klase proglasio čistima imao bi tačnost od oko 84%,
+      a ne bi pronašao nijednu grešku. Zato su F1 i ROC-AUC glavne metrike, a accuracy je ovdje dodana radi poređenja.
+    </p>
+    {% endif %}
   </section>
 
   <section>

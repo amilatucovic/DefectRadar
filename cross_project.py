@@ -24,7 +24,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.naive_bayes import GaussianNB
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import (precision_score, recall_score, f1_score,
-                             roc_auc_score, average_precision_score)
+                             roc_auc_score, average_precision_score,
+                             accuracy_score)
 from preprocessing import (load_arff_manual, remove_zero_variance,
                            handle_duplicates, PROJECTS, EXPERIMENT_FEATURES)
 
@@ -103,17 +104,18 @@ def main():
                     'f1': round(f1_score(y_test, y_pred, zero_division=0), 3),
                     'roc_auc': round(roc_auc_score(y_test, y_proba), 3),
                     'pr_auc': round(average_precision_score(y_test, y_proba), 3),
+                    'accuracy': round(accuracy_score(y_test, y_pred), 3),
                 }
                 results.append(row)
                 print(f"  test={test_project:<3} | {exp_name} | {clf_name} -> "
                       f"F1={row['f1']:.3f}  ROC-AUC={row['roc_auc']:.3f}  "
-                      f"PR-AUC={row['pr_auc']:.3f}")
+                      f"PR-AUC={row['pr_auc']:.3f}  Acc={row['accuracy']:.3f}")
 
     df_res = pd.DataFrame(results)
     df_res.to_csv('cross_project_results.csv', index=False)
     print(f"\nRezultati sacuvani u cross_project_results.csv ({len(df_res)} redova)")
     print("\nProsjek preko 5 projekata (LOPO):")
-    summary = (df_res.groupby(['experiment', 'classifier'])[['f1', 'roc_auc', 'pr_auc']]
+    summary = (df_res.groupby(['experiment', 'classifier'])[['f1', 'roc_auc', 'pr_auc', 'accuracy']]
                .mean().round(3))
     print(summary.to_string())
 

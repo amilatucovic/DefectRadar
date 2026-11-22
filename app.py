@@ -172,6 +172,7 @@ def load_results_stats():
 
     # Std kolona ako postoji (novi format)
     has_std = 'f1_std' in df.columns
+    has_accuracy = 'accuracy' in df.columns
 
     # ── Statistike za stat tiles ─────────────────────────────────────────
     # Najbolji prosječni F1 (RF, E3, prosjek svih projekata)
@@ -201,6 +202,11 @@ def load_results_stats():
         if has_std:
             r['f1_std']      = round(row['f1_std'], 3)
             r['roc_auc_std'] = round(row['roc_auc_std'], 3)
+        # Accuracy - ako je results.csv generisan novijom verzijom experiments.py
+        if has_accuracy:
+            r['accuracy'] = round(row['accuracy'], 3)
+            if has_std and 'accuracy_std' in df.columns:
+                r['accuracy_std'] = round(row['accuracy_std'], 3)
         rows.append(r)
 
     # ── Označi redove s najboljim F1 po projektu ─────────────────────────
@@ -215,6 +221,7 @@ def load_results_stats():
         'best_f1_std':   best_f1_std,
         'delta_e1_e2':   delta_e1_e2,
         'has_std':       has_std,
+        'has_accuracy':  has_accuracy,
         'rows':          rows,
         'n_projects':    df['project'].nunique(),
     }
