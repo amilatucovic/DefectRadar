@@ -16,7 +16,7 @@ def results_output(filename):
     """Omogućava results_page.html da učita PNG grafikone iz results_output/."""
     return send_from_directory('results_output', filename)
 
-# ── Učitaj sva tri modela pri pokretanju ────────────────────────────────────
+# Učitaj sva tri modela pri pokretanju 
 EXPERIMENTS = {
     'E1': {
         'model':       joblib.load("models/rf_e1.pkl"),
@@ -35,7 +35,7 @@ EXPERIMENTS = {
     },
 }
 
-# ── SHAP explainer za svaki model (kreira se jednom pri pokretanju) ─────────
+#  SHAP explainer za svaki model (kreira se jednom pri pokretanju) 
 for _exp in EXPERIMENTS.values():
     _exp['explainer'] = shap.TreeExplainer(_exp['model'])
 

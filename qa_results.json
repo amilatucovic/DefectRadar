@@ -1,0 +1,233 @@
+[
+ {
+  "id": "T01",
+  "desc": "Otvaranje: početna stranica",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "status": "Prošao"
+ },
+ {
+  "id": "T02",
+  "desc": "Otvaranje: stranica Rezultati eksperimenata",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "status": "Prošao"
+ },
+ {
+  "id": "T03",
+  "desc": "Otvaranje: stranica Evaluacija na novom projektu",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "status": "Prošao"
+ },
+ {
+  "id": "T04",
+  "desc": "Ručni unos, skup E1 (17 metrika), primjer buggy klase",
+  "expected": "HTTP 200, vjerovatnoća 0-100%, oznaka BUGGY ili CLEAN",
+  "actual": "HTTP 200, 70.1%, BUGGY",
+  "status": "Prošao"
+ },
+ {
+  "id": "T05",
+  "desc": "Ručni unos, skup E2 (56 metrika), primjer buggy klase",
+  "expected": "HTTP 200, vjerovatnoća 0-100%, oznaka BUGGY ili CLEAN",
+  "actual": "HTTP 200, 81.2%, BUGGY",
+  "status": "Prošao"
+ },
+ {
+  "id": "T06",
+  "desc": "Ručni unos, skup E3 (61 metrika), primjer buggy klase",
+  "expected": "HTTP 200, vjerovatnoća 0-100%, oznaka BUGGY ili CLEAN",
+  "actual": "HTTP 200, 73.6%, BUGGY",
+  "status": "Prošao"
+ },
+ {
+  "id": "T07",
+  "desc": "Primjer buggy klase ima veću vjerovatnoću od primjera clean klase (E3)",
+  "expected": "buggy > clean",
+  "actual": "buggy 73.6%, clean 38.4%",
+  "status": "Prošao"
+ },
+ {
+  "id": "T08",
+  "desc": "Isti ulaz daje isti izlaz (deterministički rezultat)",
+  "expected": "Identična vjerovatnoća",
+  "actual": "73.6% i 73.6%",
+  "status": "Prošao"
+ },
+ {
+  "id": "T09",
+  "desc": "Naziv skupa metrika malim slovom (\"e3\")",
+  "expected": "HTTP 200, odabran model E3",
+  "actual": "HTTP 200, model E3",
+  "status": "Prošao"
+ },
+ {
+  "id": "T10",
+  "desc": "Nepoznat naziv skupa metrika (\"E9\")",
+  "expected": "HTTP 400 s porukom o grešci, bez tihe zamjene modela",
+  "actual": "HTTP 400, poruka: Nepoznat skup metrika 'E9'. Dozvoljene vrijednosti: E1, E2, ...",
+  "status": "Prošao"
+ },
+ {
+  "id": "T11",
+  "desc": "Zahtjev bez naziva skupa metrika",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400",
+  "status": "Prošao"
+ },
+ {
+  "id": "T12",
+  "desc": "Prazno polje metrike",
+  "expected": "HTTP 400, polje navedeno u poruci",
+  "actual": "HTTP 400, nedostaje: 1",
+  "status": "Prošao"
+ },
+ {
+  "id": "T13",
+  "desc": "Tekst umjesto broja u polju metrike",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400",
+  "status": "Prošao"
+ },
+ {
+  "id": "T14",
+  "desc": "Vrijednost NaN u polju metrike",
+  "expected": "HTTP 400, polje označeno kao nekonačno",
+  "actual": "HTTP 400, nekonačnih polja: 1",
+  "status": "Prošao"
+ },
+ {
+  "id": "T15",
+  "desc": "Vrijednost beskonačnost (\"inf\") u polju metrike",
+  "expected": "HTTP 400, polje označeno kao nekonačno",
+  "actual": "HTTP 400, nekonačnih polja: 1",
+  "status": "Prošao"
+ },
+ {
+  "id": "T16",
+  "desc": "Vrijednost prevelik broj (1e999) u polju metrike",
+  "expected": "HTTP 400, polje označeno kao nekonačno",
+  "actual": "HTTP 400, nekonačnih polja: 1",
+  "status": "Prošao"
+ },
+ {
+  "id": "T17",
+  "desc": "SHAP objašnjenje: osnovna vrijednost + doprinosi = vjerovatnoća",
+  "expected": "Razlika manja od 0,5 procentnih bodova",
+  "actual": "73.6% naspram 73.6%",
+  "status": "Prošao"
+ },
+ {
+  "id": "T18",
+  "desc": "CSV s 5 klasa, skup E3",
+  "expected": "HTTP 200, 5 redova rezultata",
+  "actual": "HTTP 200, redova: 5",
+  "status": "Prošao"
+ },
+ {
+  "id": "T19",
+  "desc": "CSV: kolona \"name\" koristi se kao oznaka reda",
+  "expected": "Nazivi klasa u rezultatu",
+  "actual": "DataProcessor, ConfigManager, StringUtils, UserDTO, ReportBu",
+  "status": "Prošao"
+ },
+ {
+  "id": "T20",
+  "desc": "Predikcija iz CSV-a jednaka je ručnom unosu za iste vrijednosti",
+  "expected": "Ista vjerovatnoća",
+  "actual": "CSV 73.6%, ručno 73.6%",
+  "status": "Prošao"
+ },
+ {
+  "id": "T21",
+  "desc": "Promijenjen redoslijed kolona u CSV-u",
+  "expected": "Isti rezultati",
+  "actual": "HTTP 200, rezultati identični: True",
+  "status": "Prošao"
+ },
+ {
+  "id": "T22",
+  "desc": "CSV s dodatnim kolonama (E3 fajl, skup E1)",
+  "expected": "HTTP 200, višak kolona ignorisan",
+  "actual": "HTTP 200",
+  "status": "Prošao"
+ },
+ {
+  "id": "T23",
+  "desc": "CSV bez potrebnih kolona (E1 fajl, skup E3)",
+  "expected": "HTTP 400, broj kolona koje nedostaju",
+  "actual": "HTTP 400, nedostaje kolona: 44",
+  "status": "Prošao"
+ },
+ {
+  "id": "T24",
+  "desc": "CSV samo sa zaglavljem (bez redova)",
+  "expected": "HTTP 400 s uputom",
+  "actual": "HTTP 400",
+  "status": "Prošao"
+ },
+ {
+  "id": "T25",
+  "desc": "CSV s praznom ćelijom",
+  "expected": "HTTP 400, naveden red i kolona",
+  "actual": "HTTP 400, red: [3]",
+  "status": "Prošao"
+ },
+ {
+  "id": "T26",
+  "desc": "CSV s tekstom u numeričkoj koloni",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400",
+  "status": "Prošao"
+ },
+ {
+  "id": "T27",
+  "desc": "Zahtjev bez CSV fajla",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400",
+  "status": "Prošao"
+ },
+ {
+  "id": "T28",
+  "desc": "CSV zahtjev s nepoznatim skupom (\"E7\")",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400",
+  "status": "Prošao"
+ },
+ {
+  "id": "T29",
+  "desc": "Preuzimanje CSV predloška za E1",
+  "expected": "HTTP 200, 17 kolona",
+  "actual": "HTTP 200, kolona: 17",
+  "status": "Prošao"
+ },
+ {
+  "id": "T30",
+  "desc": "Preuzimanje CSV predloška za E2",
+  "expected": "HTTP 200, 56 kolona",
+  "actual": "HTTP 200, kolona: 56",
+  "status": "Prošao"
+ },
+ {
+  "id": "T31",
+  "desc": "Preuzimanje CSV predloška za E3",
+  "expected": "HTTP 200, 61 kolona",
+  "actual": "HTTP 200, kolona: 61",
+  "status": "Prošao"
+ },
+ {
+  "id": "T32",
+  "desc": "Predložak za nepoznat skup (\"E9\")",
+  "expected": "HTTP 404",
+  "actual": "HTTP 404",
+  "status": "Prošao"
+ },
+ {
+  "id": "T33",
+  "desc": "Zahtjev koji nije JSON",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400",
+  "status": "Prošao"
+ }
+]

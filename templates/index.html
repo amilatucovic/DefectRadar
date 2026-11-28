@@ -354,9 +354,19 @@
     .verdict-model { margin-left: 0; text-align: left; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    /* Obavijesti o greškama (umjesto alert()) */
+  .toast-host { position: fixed; top: 1rem; right: 1rem; z-index: 1000; display: flex; flex-direction: column; gap: .5rem; width: min(26rem, calc(100vw - 2rem)); pointer-events: none; }
+  .toast { pointer-events: auto; display: grid; grid-template-columns: 1fr auto; gap: .75rem; align-items: start; background: var(--ink); color: #fff; border-radius: var(--rad-m); padding: .8rem .9rem; font-size: .86rem; line-height: 1.45; box-shadow: 0 6px 24px rgba(26,35,44,.28); animation: toast-in .18s ease-out; }
+  .toast b { display: block; font-weight: 600; margin-bottom: .15rem; }
+  .toast-close { background: none; border: 0; color: #fff; opacity: .7; font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0 .2rem; }
+  .toast-close:hover { opacity: 1; }
+  .toast-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 </style>
 </head>
 <body>
+  <div class="toast-host" id="toastHost" role="region" aria-label="Obavijesti"></div>
 
 <!-- Početni ekran: biranje načina unosa -->
 <div class="landing" id="landingOverlay">
@@ -610,6 +620,30 @@
 </div>
 
 <script>
+  function showToast(message, title) {
+  const host = document.getElementById('toastHost');
+  while (host.children.length >= 3) host.firstChild.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.setAttribute('role', 'alert');
+  const body = document.createElement('div');
+  if (title) {
+    const b = document.createElement('b');
+    b.textContent = title;
+    body.appendChild(b);
+  }
+  body.appendChild(document.createTextNode(message));
+  const x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'toast-close';
+  x.setAttribute('aria-label', 'Zatvori');
+  x.textContent = '×';
+  const close = () => t.remove();
+  x.addEventListener('click', close);
+  t.append(body, x);
+  host.appendChild(t);
+  setTimeout(close, 10000);
+}
 let currentExp = 'E1';
 
 // Opisi eksperimenata
@@ -818,7 +852,7 @@ function handleCsvDrop(e) {
   if (file && file.name.endsWith('.csv')) {
     handleCsvFile(file);
   } else {
-    alert('Molim te odaberi .csv fajl.');
+    showToast('Molim te odaberi .csv fajl.', 'Neispravan fajl');
   }
 }
 
@@ -836,12 +870,12 @@ async function runCsvPredict() {
     const data = await res.json();
 
     if (data.error) {
-      alert('Greška: ' + data.message);
+      showToast(data.message, 'Greška u CSV fajlu');
       return;
     }
     showCsvResults(data);
   } catch(e) {
-    alert('Greška pri predikciji: ' + e);
+    showToast(String(e), 'Greška pri predikciji');
   } finally {
     btn.disabled = false; btn.textContent = 'Izvrši predikciju na CSV-u';
   }
@@ -878,6 +912,7 @@ function showCsvResults(data) {
   document.getElementById('whyBox').style.display   = 'none';
 
   // Prikaži sumarne infoboksove i tabelu
+  data.rows = [...data.rows].sort((a, b) => b.probability - a.probability);
   const buggyCount = data.rows.filter(r => r.label === 'BUGGY').length;
   const cleanCount = data.rows.length - buggyCount;
 
@@ -1006,12 +1041,12 @@ async function runPredict() {
     });
     const r = await res.json();
     if (!res.ok || r.error) {
-      alert(r.message || 'Greška pri predikciji.');
+      showToast(r.message || 'Greška pri predikciji.', 'Neispravan unos');
       return;
     }
     showResult(r);
   } catch(e) {
-    alert('Greška pri predikciji.');
+    showToast('Aplikacija nije dostupna. Provjeri da je server pokrenut.', 'Greška pri predikciji');
   } finally {
     btn.disabled = false; btn.textContent = 'Izvrši predikciju';
   }
