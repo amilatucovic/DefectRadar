@@ -802,7 +802,7 @@ function getRiskLevel(prob) {
   if (prob >= 70) return { level: 4, label: 'Visok rizik',     sub: 'Preporučuje se prioritetno testiranje i code review.' };
   if (prob >= 45) return { level: 3, label: 'Umjeren rizik',   sub: 'Povećana pažnja u testiranju, provjeri rubne slučajeve.' };
   if (prob >= 20) return { level: 2, label: 'Nizak rizik',     sub: 'Standardno testiranje je vjerovatno dovoljno.' };
-  return                 { level: 1, label: 'Minimalan rizik', sub: 'Klasa je vjerovatno stabilna i dobro strukturirana.' };
+  return                 { level: 1, label: 'Minimalan rizik', sub: 'Nizak procijenjeni rizik prema modelu.' };
 }
 function riskColor(p) {
   return p >= 70 ? 'var(--r4)' : p >= 45 ? 'var(--r3)' : p >= 20 ? 'var(--r2)' : 'var(--r1)';
